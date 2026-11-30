@@ -4,6 +4,19 @@
 
 ![九九的动作预览](jiujiu-motion.gif)
 
+## 安装为 ChatGPT 桌面宠物
+
+1. 在 Windows 或 macOS 打开 ChatGPT 桌面版，登录自己的账号。安装入口需要桌面版已启用宠物安装功能。
+2. 复制下面整行。Windows 按 **Win + R**，粘贴并回车。macOS 在终端输入 `open `，把整行链接放在单引号里接在后面，再按回车。
+
+```text
+codex://pets/install?name=%E4%B9%9D%E4%B9%9D&imageUrl=https%3A%2F%2Fraw.githubusercontent.com%2Fxky-lab%2Fjiujiu-pet%2F19cfada2442be9112cd1b58dd55187dcb1c92867%2Fspritesheet.png&spriteVersionNumber=2
+```
+
+3. 在 ChatGPT 的安装确认页确认安装。打开 **设置 → 宠物**，选中「九九」，再在聊天里输入 `/pet` 或从命令菜单选 **显示宠物**。九九会作为桌面浮窗跟随当前账号的聊天活动。
+
+安装页无法打开时，可以在支持 Pets 的 ChatGPT Work 中使用下方的动作图安装方式。[桌面版宠物安装链接说明](https://learn.chatgpt.com/docs/app/commands#pets) · [显示桌面宠物](https://learn.chatgpt.com/docs/pets#use-a-floating-pet)
+
 ## 下载
 
 在仓库首页选择 **Code → Download ZIP** 并解压。用浏览器打开 `preview.html`。可以点按钮播放指定动作，也可以让九九隔几秒随机做一个动作。预览页在本地运行，需要与 `spritesheet.png` 放在同一目录。
