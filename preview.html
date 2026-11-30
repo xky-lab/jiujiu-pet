@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>九九 · 动作预览</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: "Microsoft YaHei UI", "PingFang SC", system-ui, sans-serif;
+      color: #432c21;
+      background: #f4eadd;
+    }
+    body { margin: 0; min-height: 100vh; display: grid; place-items: center; }
+    main {
+      box-sizing: border-box; width: min(92vw, 540px); margin: 24px auto; padding: 28px;
+      background: #fffaf1; border: 1px solid #e4d3be; border-radius: 24px;
+      text-align: center;
+    }
+    h1 { margin: 0 0 12px; font-size: 2rem; letter-spacing: .12em; }
+    .stage {
+      display: grid; place-items: center; min-height: 240px; border-radius: 16px;
+      background: radial-gradient(ellipse at 50% 65%, #fffaf1, #f0dfc7);
+    }
+    #pet { display: block; width: 192px; height: 208px; }
+    #status { min-height: 1.5em; color: #654739; }
+    .controls { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+    button {
+      padding: .55em .85em; border: 1px solid #b38b6b; border-radius: 8px;
+      background: #fffaf1; color: inherit; font: inherit; cursor: pointer;
+    }
+    button:hover { background: #f2e0ce; }
+    button:focus-visible { outline: 2px solid #70441e; outline-offset: 3px; }
+    button:disabled { cursor: default; opacity: .65; }
+    #auto { background: #624029; color: #fffaf1; border-color: #624029; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>九九</h1>
+    <div class="stage">
+      <canvas id="pet" width="192" height="208" role="img" aria-label="奶油色身子、焦糖色垂耳和尾巴的小狗"></canvas>
+    </div>
+    <p id="status" aria-live="polite">正在加载动作</p>
+    <div class="controls">
+      <button id="auto" type="button" aria-pressed="false" disabled>随机播放</button>
+      <button type="button" data-action="twirl" disabled>转圈</button>
+      <button type="button" data-action="bow" disabled>拜一拜</button>
+      <button type="button" data-action="wave" disabled>抬爪</button>
+      <button type="button" data-action="tilt" disabled>歪头</button>
+    </div>
+  </main>
+  <script>
+    const cellWidth = 192
+    const cellHeight = 208
+    const actions = {
+      idle: { label: "待机", row: 0, durations: [280, 110, 110, 140, 140, 320] },
+      wave: { label: "抬爪", row: 3, durations: [140, 140, 140, 280] },
+      twirl: { label: "转圈", row: 4, durations: [140, 140, 140, 140, 280] },
+      bow: { label: "拜一拜", row: 6, durations: [150, 150, 150, 150, 150, 260] },
+      tilt: { label: "歪头", row: 8, durations: [150, 150, 150, 150, 150, 280] }
+    }
+    const actionKeys = ["twirl", "bow", "wave", "tilt"]
+    const stage = document.querySelector("#pet").getContext("2d")
+    const status = document.querySelector("#status")
+    const autoButton = document.querySelector("#auto")
+    const image = new Image()
+    let playbackTimer, randomTimer, previousAction
+    let auto = !matchMedia("(prefers-reduced-motion: reduce)").matches
+
+    function draw(row, frame) {
+      stage.clearRect(0, 0, cellWidth, cellHeight)
+      stage.drawImage(image, frame * cellWidth, row * cellHeight,
+        cellWidth, cellHeight, 0, 0, cellWidth, cellHeight)
+    }
+
+    function queueRandomAction() {
+      clearTimeout(randomTimer)
+      if (!auto) return
+      randomTimer = setTimeout(() => {
+        const options = actionKeys.filter(key => key !== previousAction)
+        play(options[Math.floor(Math.random() * options.length)])
+      }, 4200 + Math.random() * 5000)
+    }
+
+    function play(key) {
+      clearTimeout(playbackTimer)
+      clearTimeout(randomTimer)
+      const { label, row, durations } = actions[key]
+      status.textContent = label
+      if (key !== "idle") previousAction = key
+      if (key === "idle") queueRandomAction()
+
+      function frame(index) {
+        draw(row, index)
+        const next = (index + 1) % durations.length
+        if (key === "idle" && !auto) return
+        playbackTimer = setTimeout(
+          () => next === 0 && key !== "idle" ? play("idle") : frame(next),
+          durations[index])
+      }
+      frame(0)
+    }
+
+    function updateAutoButton() {
+      autoButton.textContent = auto ? "暂停随机播放" : "随机播放"
+      autoButton.setAttribute("aria-pressed", String(auto))
+    }
+
+    autoButton.addEventListener("click", () => {
+      auto = !auto
+      updateAutoButton()
+      play("idle")
+    })
+    document.querySelectorAll("[data-action]").forEach(button => {
+      button.addEventListener("click", () => play(button.dataset.action))
+    })
+    image.addEventListener("load", () => {
+      document.querySelectorAll("button").forEach(button => { button.disabled = false })
+      updateAutoButton()
+      play("idle")
+    })
+    image.addEventListener("error", () => {
+      status.textContent = "读取不到动作图。请把这个页面和 spritesheet.png 放在同一目录。"
+    })
+    image.src = "./spritesheet.png"
+  </script>
+</body>
+</html>
