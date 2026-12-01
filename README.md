@@ -15,6 +15,14 @@ codex://pets/install?name=%E4%B9%9D%E4%B9%9D&imageUrl=https%3A%2F%2Fraw.githubus
 
 3. 在 ChatGPT 的安装确认页确认安装。打开 **设置 → 宠物**，选中「九九」，再在聊天里输入 `/pet` 或从命令菜单选 **显示宠物**。九九会作为桌面浮窗跟随当前账号的聊天活动。
 
+### 已经打开 PowerShell 时
+
+复制下面整条命令并回车。单引号要保留，普通 PowerShell 窗口就可以运行。
+
+```powershell
+Start-Process 'codex://pets/install?name=%E4%B9%9D%E4%B9%9D&imageUrl=https%3A%2F%2Fraw.githubusercontent.com%2Fxky-lab%2Fjiujiu-pet%2F19cfada2442be9112cd1b58dd55187dcb1c92867%2Fspritesheet.png&spriteVersionNumber=2'
+```
+
 安装页无法打开时，可以在支持 Pets 的 ChatGPT Work 中使用下方的动作图安装方式。[桌面版宠物安装链接说明](https://learn.chatgpt.com/docs/app/commands#pets) · [显示桌面宠物](https://learn.chatgpt.com/docs/pets#use-a-floating-pet)
 
 ## 下载
